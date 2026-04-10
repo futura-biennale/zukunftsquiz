@@ -566,9 +566,9 @@ function showResult() {
 
       <div class="r-card slide-up delay-4 r-actions">
         <button class="r-action-btn r-action-primary" onclick="showShareCard()">📸 Ergebnis-Karte anzeigen</button>
+        <button class="r-action-btn r-action-secondary" style="background:#f1f5f9;color:#475569" onclick="mailResult()">📧 Ergebnis per E-Mail senden</button>
         <button class="r-action-btn r-action-secondary" style="background:#f1f5f9;color:#475569" onclick="copyLink()">📋 Quiz-Link kopieren</button>
         <button class="r-action-btn r-action-secondary" style="background:#f1f5f9;color:#475569" onclick="startQuiz()">🔄 Nochmal spielen</button>
-        <div class="r-tip"><div class="r-tip-text">💡 Mach einen Screenshot — dann hast du dein Profil immer dabei.</div></div>
       </div>
 
       ${buildMatchHTML(w.k)}
@@ -717,6 +717,26 @@ function copyLink() {
   if(navigator.clipboard) {
     navigator.clipboard.writeText(url).then(()=>alert('Link kopiert!')).catch(()=>prompt('Link kopieren:',url));
   } else { prompt('Link kopieren:',url); }
+}
+
+function mailResult() {
+  const sorted = TK.map(k=>({k,s:scores[k]})).sort((a,b)=>b.s-a.s);
+  const w = sorted[0], r = sorted[1];
+  const wt = TYPES[w.k], rt = TYPES[r.k];
+  const url = window.location.href.split('?')[0];
+  const subject = encodeURIComponent('Mein Zukunftstyp: ' + wt.emoji + ' ' + wt.name);
+  const body = encodeURIComponent(
+    'Mein Ergebnis beim Zukunftsquiz der Futura-Biennale 2025:\n\n' +
+    wt.emoji + ' ' + wt.name + '\n' +
+    wt.sub + '\n\n' +
+    wt.desc + '\n\n' +
+    'Zweitstärkster Typ: ' + rt.emoji + ' ' + rt.name + '\n\n' +
+    'Meine Top-Scores:\n' +
+    sorted.slice(0,4).map(x => TYPES[x.k].emoji + ' ' + TYPES[x.k].name + ': ' + x.s + ' Punkte').join('\n') + '\n\n' +
+    'Mach das Quiz selbst: ' + url + '\n\n' +
+    'Ein Projekt vom Industriesalon Schöneweide e.V. | futura-biennale.de'
+  );
+  window.location.href = 'mailto:?subject=' + subject + '&body=' + body;
 }
 </script>
 </body>
